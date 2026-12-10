@@ -27,7 +27,7 @@ public class UsuarioControler {
 
     @PostMapping
     public ResponseEntity<UsuarioResponse> create(
-        @Valid @RequestBody UsuarioRequest usuarioRequest
+       @Valid @RequestBody UsuarioRequest usuarioRequest
     ) {
         UsuarioResponse usuarioResponse = usuarioService.create(usuarioRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(usuarioResponse);

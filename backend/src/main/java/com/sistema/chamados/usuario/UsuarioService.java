@@ -27,6 +27,13 @@ public class UsuarioService {
 
     public UsuarioResponse create(UsuarioRequest request) {
 
+        if (usuarioRepository.existsByEmailInstitucional(request.emailInstitucional())) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "E-mail institucional já cadastrado."
+            );
+        }
+
         Setor setor = setorRepository.findById(request.setorId())
             .orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Setor não encontrado."
@@ -39,7 +46,6 @@ public class UsuarioService {
         usuario.setRegistroFuncionario(request.registroFuncionario());
         usuario.setSenhaHash(passwordEncoder.encode(request.senha()));
         usuario.setSetor(setor);
-
         usuario.setNivelAcesso(NivelAcesso.SOLICITANTE);
 
         Usuario salvo = usuarioRepository.save(usuario);
@@ -49,7 +55,6 @@ public class UsuarioService {
 
     @Transactional(readOnly = true)
     public List<UsuarioResponse> findAll() {
-
         return usuarioRepository.findAll()
             .stream()
             .map(this::converterParaResponse)
@@ -58,10 +63,7 @@ public class UsuarioService {
 
     @Transactional(readOnly = true)
     public UsuarioResponse findById(Long id) {
-
-        Usuario usuario = buscarUsuario(id);
-
-        return converterParaResponse(usuario);
+        return converterParaResponse(buscarUsuario(id));
     }
 
     public UsuarioResponse update(Long id, UsuarioRequest request) {
@@ -84,14 +86,11 @@ public class UsuarioService {
     }
 
     public void delete(Long id) {
-
         Usuario usuario = buscarUsuario(id);
-
         usuarioRepository.delete(usuario);
     }
 
     private Usuario buscarUsuario(Long id) {
-
         return usuarioRepository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND,
@@ -100,7 +99,6 @@ public class UsuarioService {
     }
 
     private UsuarioResponse converterParaResponse(Usuario usuario) {
-
         return new UsuarioResponse(
             usuario.getId(),
             usuario.getNome(),
@@ -109,12 +107,8 @@ public class UsuarioService {
             usuario.getNivelAcesso(),
             usuario.getSetor().getId(),
             usuario.getSetor().getNome(),
-            usuario.getGestor() != null
-                ? usuario.getGestor().getId()
-                : null,
-            usuario.getGestor() != null
-                ? usuario.getGestor().getNome()
-                : null
+            usuario.getGestor() != null ? usuario.getGestor().getId() : null,
+            usuario.getGestor() != null ? usuario.getGestor().getNome() : null
         );
     }
 }
