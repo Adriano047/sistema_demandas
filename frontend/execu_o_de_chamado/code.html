@@ -1,0 +1,319 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Execução de Chamado — NexoOps</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#CAD3FF',
+        'light-secondary': '#515F74',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D5E3FC',
+        'light-on-secondary-container': '#57657A',
+        'light-tertiary': '#7F2500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A73400',
+        'light-on-tertiary-container': '#FFC9B7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8F9FF',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8F9FF',
+        'light-surface-dim': '#CBDBF5',
+        'light-surface-bright': '#F8F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E5EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D3E4FE',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#747686',
+        'light-outline-variant': '#C4C5D7',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#B7C4FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#CAD3FF',
+        'dark-secondary': '#B9C7DF',
+        'dark-on-secondary': '#233144',
+        'dark-secondary-container': '#3C4A5E',
+        'dark-on-secondary-container': '#ABB9D1',
+        'dark-tertiary': '#FFB59C',
+        'dark-on-tertiary': '#5C1900',
+        'dark-tertiary-container': '#A73400',
+        'dark-on-tertiary-container': '#FFC9B7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#031427',
+        'dark-on-background': '#D3E4FE',
+        'dark-surface': '#031427',
+        'dark-surface-dim': '#031427',
+        'dark-surface-bright': '#2A3A4F',
+        'dark-surface-container-lowest': '#000F21',
+        'dark-surface-container-low': '#0B1C30',
+        'dark-surface-container': '#102034',
+        'dark-surface-container-high': '#1B2B3F',
+        'dark-surface-container-highest': '#26364A',
+        'dark-on-surface': '#D3E4FE',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#D3E4FE',
+        'dark-inverse-on-surface': '#213145',
+        'dark-inverse-primary': '#2151DA',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sidebar (matching Técnico shell) -->
+    <aside id="sidebar" class="hidden lg:flex lg:w-64 lg:flex-col lg:shrink-0 min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant justify-between p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs">
+          <div class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">hub</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-light-on-surface leading-tight" data-design-text-token="title-md">NexoOps</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Gestão de Chamados</span>
+          </div>
+        </div>
+
+        <nav class="flex flex-col gap-gutter-md" aria-label="Navegação principal">
+          <details open class="group">
+            <summary class="flex items-center justify-between px-gutter-sm py-gutter-xs cursor-pointer list-none font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant hover:text-light-on-surface">
+              <span data-design-text-token="label-sm">Principal</span>
+              <span class="material-symbols-outlined text-body-md transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="mt-gutter-xs flex flex-col gap-gutter-xs">
+              <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+                <span data-design-text-token="label-lg">Visão geral</span>
+              </a>
+              <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_circle</span>
+                <span data-design-text-token="label-lg">Novo chamado</span>
+              </a>
+              <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">list_alt</span>
+                <span data-design-text-token="label-lg">Solicitados por mim</span>
+              </a>
+            </div>
+          </details>
+
+          <details open class="group">
+            <summary class="flex items-center justify-between px-gutter-sm py-gutter-xs cursor-pointer list-none font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant hover:text-light-on-surface">
+              <span data-design-text-token="label-sm">Atendimento</span>
+              <span class="material-symbols-outlined text-body-md transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="mt-gutter-xs flex flex-col gap-gutter-xs">
+              <a href="#" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded bg-light-surface-container-low text-light-primary font-label text-label-lg">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">assignment</span>
+                  <span data-design-text-token="label-lg">Atribuídos a mim</span>
+                </span>
+                <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-xs rounded-full bg-light-primary text-light-on-primary tabular-nums">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">3</span>
+                </span>
+              </a>
+            </div>
+          </details>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-md border-t border-light-outline-variant flex items-center gap-gutter-sm px-gutter-xs">
+        <div class="w-9 h-9 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center font-label text-label-md shrink-0">LO</div>
+        <div class="flex flex-col min-w-0">
+          <span class="font-label text-label-md text-light-on-surface truncate" data-design-text-token="label-md">Lucas Oliveira</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">Técnico / Atendente</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <a href="#" aria-label="Voltar para Chamados atribuídos" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          </a>
+          <div>
+            <div class="flex items-center gap-gutter-sm flex-wrap">
+              <span class="font-mono text-mono-md text-light-primary tabular-nums" data-design-text-token="mono-md">CH-2026-0142</span>
+              <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-md" data-design-text-token="label-md">Prioridade Alta</span>
+              <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-info-container text-on-info-container font-label text-label-md" data-design-text-token="label-md">Em execução</span>
+            </div>
+            <h1 class="font-headline text-headline-md text-light-on-surface mt-gutter-xs" data-design-text-token="headline-md">Instalação de leitor de código de barras no recebimento</h1>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-lg max-w-6xl w-full mx-auto grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-start">
+        <!-- Left 2 cols: Execution update form -->
+        <section class="lg:col-span-2 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+          <div>
+            <h2 class="font-headline text-title-lg text-light-on-surface mb-gutter-xs" data-design-text-token="title-lg">Execução e registro de solução</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+              Atualize o andamento, informe impedimentos com justificativa ou registre a solução para validação do gestor.
+            </p>
+          </div>
+
+          <form class="flex flex-col gap-gutter-md" onsubmit="return false;">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Status do atendimento</span>
+              <select class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <option selected>Em execução — Atendimento em andamento</option>
+                <option>Aguardando — Impedimento (permanece aberto)</option>
+                <option>Concluído — Enviar para validação do gestor</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Solução aplicada / Relato de execução</span>
+              <textarea rows="4" placeholder="Descreva os procedimentos realizados, testes executados e a solução aplicada..." class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">Substituído o leitor óptico da estação 02 pelo modelo Honeywell Voyager 1200g (patrimônio TI-4491). Driver USB configurado e testado em 5 leituras de DANFE no módulo de recebimento do ERP.</textarea>
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Justificativa de impedimento (opcional)</span>
+              <input type="text" placeholder="Informe o motivo caso o chamado permaneça em Aguardando..." class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+
+            <div class="rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-light-primary text-title-md shrink-0" aria-hidden="true">verified_user</span>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                Em caso de impedimento, o chamado permanece aguardando sem encerramento automático. Ao concluir, a solução é enviada ao gestor Marcos Almeida para validação final.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Salvar andamento</span>
+              </button>
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Enviar para validação</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Right col: Request summary -->
+        <aside class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Contexto da solicitação</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">
+            Solicitamos a instalação e configuração de um novo leitor óptico USB na estação 02 do setor de Recebimento de Materiais.
+          </p>
+          <dl class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+            <div class="flex justify-between gap-gutter-sm">
+              <dt class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Solicitante</dt>
+              <dd class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Camila Ferreira</dd>
+            </div>
+            <div class="flex justify-between gap-gutter-sm">
+              <dt class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Setor</dt>
+              <dd class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">TI &amp; Sistemas</dd>
+            </div>
+            <div class="flex justify-between gap-gutter-sm">
+              <dt class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Categoria</dt>
+              <dd class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Hardware &amp; Periféricos</dd>
+            </div>
+            <div class="flex justify-between gap-gutter-sm">
+              <dt class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Gestor</dt>
+              <dd class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Marcos Almeida</dd>
+            </div>
+          </dl>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

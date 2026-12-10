@@ -1,0 +1,120 @@
+
+package com.sistema.chamados.usuario;
+
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import com.sistema.chamados.setor.Setor;
+import com.sistema.chamados.setor.SetorRepository;
+import com.sistema.chamados.usuario.dto.UsuarioRequest;
+import com.sistema.chamados.usuario.dto.UsuarioResponse;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class UsuarioService {
+
+    private final UsuarioRepository usuarioRepository;
+    private final SetorRepository setorRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public UsuarioResponse create(UsuarioRequest request) {
+
+        Setor setor = setorRepository.findById(request.setorId())
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Setor não encontrado."
+            ));
+
+        Usuario usuario = new Usuario();
+
+        usuario.setNome(request.nome());
+        usuario.setEmailInstitucional(request.emailInstitucional());
+        usuario.setRegistroFuncionario(request.registroFuncionario());
+        usuario.setSenhaHash(passwordEncoder.encode(request.senha()));
+        usuario.setSetor(setor);
+
+        usuario.setNivelAcesso(NivelAcesso.SOLICITANTE);
+
+        Usuario salvo = usuarioRepository.save(usuario);
+
+        return converterParaResponse(salvo);
+    }
+
+    @Transactional(readOnly = true)
+    public List<UsuarioResponse> findAll() {
+
+        return usuarioRepository.findAll()
+            .stream()
+            .map(this::converterParaResponse)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public UsuarioResponse findById(Long id) {
+
+        Usuario usuario = buscarUsuario(id);
+
+        return converterParaResponse(usuario);
+    }
+
+    public UsuarioResponse update(Long id, UsuarioRequest request) {
+
+        Usuario usuario = buscarUsuario(id);
+
+        Setor setor = setorRepository.findById(request.setorId())
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Setor não encontrado."
+            ));
+
+        usuario.setNome(request.nome());
+        usuario.setEmailInstitucional(request.emailInstitucional());
+        usuario.setRegistroFuncionario(request.registroFuncionario());
+        usuario.setSetor(setor);
+
+        Usuario atualizado = usuarioRepository.save(usuario);
+
+        return converterParaResponse(atualizado);
+    }
+
+    public void delete(Long id) {
+
+        Usuario usuario = buscarUsuario(id);
+
+        usuarioRepository.delete(usuario);
+    }
+
+    private Usuario buscarUsuario(Long id) {
+
+        return usuarioRepository.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Usuário não encontrado com ID: " + id
+            ));
+    }
+
+    private UsuarioResponse converterParaResponse(Usuario usuario) {
+
+        return new UsuarioResponse(
+            usuario.getId(),
+            usuario.getNome(),
+            usuario.getEmailInstitucional(),
+            usuario.getRegistroFuncionario(),
+            usuario.getNivelAcesso(),
+            usuario.getSetor().getId(),
+            usuario.getSetor().getNome(),
+            usuario.getGestor() != null
+                ? usuario.getGestor().getId()
+                : null,
+            usuario.getGestor() != null
+                ? usuario.getGestor().getNome()
+                : null
+        );
+    }
+}
