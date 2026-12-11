@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotNull;
 
 public record ChamadoRequest(
     @NotBlank String titulo,
-    String descricao,
+    @NotBlank String descricao,
     @NotNull Long solicitanteId
 ) 
 { }
