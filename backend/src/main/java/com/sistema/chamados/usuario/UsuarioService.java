@@ -1,8 +1,8 @@
 
 package com.sistema.chamados.usuario;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -54,11 +54,15 @@ public class UsuarioService {
     }
 
     @Transactional(readOnly = true)
-    public List<UsuarioResponse> findAll() {
-        return usuarioRepository.findAll()
-            .stream()
-            .map(this::converterParaResponse)
-            .toList();
+    public Page<UsuarioResponse> findAll(
+        String nome,
+        Long setorId,
+        NivelAcesso nivelAcesso,
+        Pageable pageable
+    ) {
+        return usuarioRepository.buscarComFiltros(
+            nome, setorId, nivelAcesso, pageable
+        ).map(this::converterParaResponse);
     }
 
     @Transactional(readOnly = true)
