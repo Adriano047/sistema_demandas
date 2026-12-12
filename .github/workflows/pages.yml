@@ -28,7 +28,7 @@ jobs:
       - name: Preparar frontend
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./frontend
+          path: ./frontend/app
 
       - name: Publicar
         id: deployment
