@@ -28,7 +28,8 @@ jobs:
       - name: Preparar frontend
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./frontend/app
+            path: ./frontend/app,
+            enable_jekyll: false
 
       - name: Publicar
         id: deployment
