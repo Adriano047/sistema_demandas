@@ -9,6 +9,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.sistema.chamados.role.Role;
+import com.sistema.chamados.role.RoleRepository;
 import com.sistema.chamados.setor.Setor;
 import com.sistema.chamados.setor.SetorRepository;
 import com.sistema.chamados.usuario.dto.UsuarioRequest;
@@ -23,21 +25,19 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final SetorRepository setorRepository;
+    private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
-
     public UsuarioResponse create(UsuarioRequest request) {
 
         if (usuarioRepository.existsByEmailInstitucional(request.emailInstitucional())) {
             throw new ResponseStatusException(
-                HttpStatus.CONFLICT,
-                "E-mail institucional já cadastrado."
-            );
+                    HttpStatus.CONFLICT,
+                    "E-mail institucional já cadastrado.");
         }
 
         Setor setor = setorRepository.findById(request.setorId())
-            .orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Setor não encontrado."
-            ));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Setor não encontrado."));
 
         Usuario usuario = new Usuario();
 
@@ -46,7 +46,10 @@ public class UsuarioService {
         usuario.setRegistroFuncionario(request.registroFuncionario());
         usuario.setSenhaHash(passwordEncoder.encode(request.senha()));
         usuario.setSetor(setor);
-        usuario.setNivelAcesso(NivelAcesso.SOLICITANTE);
+        Role role = roleRepository.findByNome("SOLICITANTE")
+                .orElseThrow(() -> new RuntimeException("Role SOLICITANTE não encontrada"));
+
+        usuario.setRole(role);
 
         Usuario salvo = usuarioRepository.save(usuario);
 
@@ -55,14 +58,12 @@ public class UsuarioService {
 
     @Transactional(readOnly = true)
     public Page<UsuarioResponse> findAll(
-        String nome,
-        Long setorId,
-        NivelAcesso nivelAcesso,
-        Pageable pageable
-    ) {
+            String nome,
+            Long setorId,
+            NivelAcesso nivelAcesso,
+            Pageable pageable) {
         return usuarioRepository.buscarComFiltros(
-            nome, setorId, nivelAcesso, pageable
-        ).map(this::converterParaResponse);
+                nome, setorId, nivelAcesso, pageable).map(this::converterParaResponse);
     }
 
     @Transactional(readOnly = true)
@@ -75,9 +76,8 @@ public class UsuarioService {
         Usuario usuario = buscarUsuario(id);
 
         Setor setor = setorRepository.findById(request.setorId())
-            .orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Setor não encontrado."
-            ));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Setor não encontrado."));
 
         usuario.setNome(request.nome());
         usuario.setEmailInstitucional(request.emailInstitucional());
@@ -96,23 +96,21 @@ public class UsuarioService {
 
     private Usuario buscarUsuario(Long id) {
         return usuarioRepository.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND,
-                "Usuário não encontrado com ID: " + id
-            ));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Usuário não encontrado com ID: " + id));
     }
 
     private UsuarioResponse converterParaResponse(Usuario usuario) {
         return new UsuarioResponse(
-            usuario.getId(),
-            usuario.getNome(),
-            usuario.getEmailInstitucional(),
-            usuario.getRegistroFuncionario(),
-            usuario.getNivelAcesso(),
-            usuario.getSetor().getId(),
-            usuario.getSetor().getNome(),
-            usuario.getGestor() != null ? usuario.getGestor().getId() : null,
-            usuario.getGestor() != null ? usuario.getGestor().getNome() : null
-        );
+                usuario.getId(),
+                usuario.getNome(),
+                usuario.getEmailInstitucional(),
+                usuario.getRegistroFuncionario(),
+                usuario.getRole(),
+                usuario.getSetor().getId(),
+                usuario.getSetor().getNome(),
+                usuario.getGestor() != null ? usuario.getGestor().getId() : null,
+                usuario.getGestor() != null ? usuario.getGestor().getNome() : null);
     }
 }
