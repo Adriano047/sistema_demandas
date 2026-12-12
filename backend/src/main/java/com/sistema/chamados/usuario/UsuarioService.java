@@ -4,11 +4,14 @@ package com.sistema.chamados.usuario;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.sistema.chamados.categoria.Categoria;
+import com.sistema.chamados.categoria.CategoriaRepository;
 import com.sistema.chamados.role.Role;
 import com.sistema.chamados.role.RoleRepository;
 import com.sistema.chamados.setor.Setor;
@@ -25,8 +28,10 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final SetorRepository setorRepository;
+    private final CategoriaRepository categoriaRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    
     public UsuarioResponse create(UsuarioRequest request) {
 
         if (usuarioRepository.existsByEmailInstitucional(request.emailInstitucional())) {
@@ -50,7 +55,7 @@ public class UsuarioService {
                 .orElseThrow(() -> new RuntimeException("Role SOLICITANTE não encontrada"));
 
         usuario.setRole(role);
-
+        usuario.setAtivo(true);
         Usuario salvo = usuarioRepository.save(usuario);
 
         return converterParaResponse(salvo);
@@ -74,16 +79,21 @@ public class UsuarioService {
     public UsuarioResponse update(Long id, UsuarioRequest request) {
 
         Usuario usuario = buscarUsuario(id);
+        
 
         Setor setor = setorRepository.findById(request.setorId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Setor não encontrado."));
 
+        Categoria categoria = categoriaRepository.findById(request.categoriaId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Categoria não encontrada."));
+
         usuario.setNome(request.nome());
         usuario.setEmailInstitucional(request.emailInstitucional());
         usuario.setRegistroFuncionario(request.registroFuncionario());
         usuario.setSetor(setor);
-
+        usuario.setCategoria(categoria);
         Usuario atualizado = usuarioRepository.save(usuario);
 
         return converterParaResponse(atualizado);
@@ -108,6 +118,8 @@ public class UsuarioService {
                 usuario.getEmailInstitucional(),
                 usuario.getRegistroFuncionario(),
                 usuario.getRole(),
+                usuario.getAtivo(),
+                usuario.getCategoria() != null ? usuario.getCategoria().getId() : null,
                 usuario.getSetor().getId(),
                 usuario.getSetor().getNome(),
                 usuario.getGestor() != null ? usuario.getGestor().getId() : null,

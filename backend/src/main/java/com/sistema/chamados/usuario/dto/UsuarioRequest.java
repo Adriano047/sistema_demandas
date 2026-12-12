@@ -11,5 +11,6 @@ public record UsuarioRequest(
     @NotBlank String registroFuncionario,
     @NotBlank String senha,
     @NotNull Long setorId,
+    @NotNull Long categoriaId,
     Long gestorId
 ) {}

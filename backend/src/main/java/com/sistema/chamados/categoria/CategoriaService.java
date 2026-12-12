@@ -37,8 +37,4 @@ public class CategoriaService {
         return categoriaRepository.save(categoriaExistente);
     }
 
-    public void deletar(Long id) {
-        Categoria categoriaExistente = buscarPorId(id);
-        categoriaRepository.delete(categoriaExistente);
-    }
 }

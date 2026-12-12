@@ -2,6 +2,7 @@ package com.sistema.chamados.categoria;
 
 import java.util.List;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,6 +19,7 @@ public class CategoriaController {
     private final CategoriaService categoriaService;
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public Categoria criar(Categoria categoria) {
         return categoriaService.criar(categoria);
     }
@@ -28,17 +30,14 @@ public class CategoriaController {
     }
 
     @GetMapping("/{id}")
-    public Categoria     buscarPorId(Long id) { 
+    public Categoria buscarPorId(Long id) { 
         return categoriaService.buscarPorId(id);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public Categoria atualizar(Long id, Categoria categoriaAtualizada) {
         return categoriaService.atualizar(id, categoriaAtualizada);
     }
 
-    @DeleteMapping("/{id}")
-    public void deletar(Long id) {
-        categoriaService.deletar(id);
-    }
 }

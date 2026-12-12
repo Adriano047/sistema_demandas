@@ -1,5 +1,6 @@
 package com.sistema.chamados.usuario;
 
+import com.sistema.chamados.categoria.Categoria;
 import com.sistema.chamados.role.Role;
 import com.sistema.chamados.setor.Setor;
 
@@ -45,6 +46,9 @@ public class Usuario {
     @JoinColumn(name = "setor_id", nullable = false)
     private Setor setor;
 
+    @Column(nullable = false)
+    private Boolean ativo = true;  
+     
     @ManyToOne
     @JoinColumn(name = "gestor_id")
     private Usuario gestor;
@@ -52,4 +56,8 @@ public class Usuario {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "role_id", nullable = false)
     private Role role;
+
+    @ManyToOne
+    @JoinColumn(name = "categoria_id", nullable = false)
+    private Categoria categoria;
 }

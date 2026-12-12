@@ -11,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import com.sistema.chamados.usuario.dto.UsuarioRequest;
@@ -27,6 +28,7 @@ public class UsuarioControler {
     private final UsuarioService usuarioService;
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UsuarioResponse> create(
         @Valid @RequestBody UsuarioRequest usuarioRequest
     ) {
@@ -35,6 +37,7 @@ public class UsuarioControler {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Map<String, Object>> findAll(
         @RequestParam(defaultValue = "1") int page,
         @RequestParam(defaultValue = "10") int limit,
@@ -84,11 +87,13 @@ public class UsuarioControler {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UsuarioResponse> findById(@PathVariable Long id) {
         return ResponseEntity.ok(usuarioService.findById(id));
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UsuarioResponse> update(
         @PathVariable Long id,
         @Valid @RequestBody UsuarioRequest usuarioRequest
@@ -96,9 +101,4 @@ public class UsuarioControler {
         return ResponseEntity.ok(usuarioService.update(id, usuarioRequest));
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        usuarioService.delete(id);
-        return ResponseEntity.noContent().build();
-    }
 }

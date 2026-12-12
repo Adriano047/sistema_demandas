@@ -29,4 +29,7 @@ public class Setor {
     @NotBlank
     @Column(nullable = false)
     private String descricao;
+
+    @Column(nullable = false)
+    private Boolean ativo = true;
 }

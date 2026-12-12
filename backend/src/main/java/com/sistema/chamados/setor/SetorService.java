@@ -31,12 +31,9 @@ public class SetorService {
 
         setorExistente.setNome(setorAtualizado.getNome());
         setorExistente.setDescricao(setorAtualizado.getDescricao());
+        setorExistente.setAtivo(setorAtualizado.getAtivo());
 
         return setorRepository.save(setorExistente);
     }
 
-    public void deletar(Long id) {
-        Setor setorExistente = buscarPorId(id);
-        setorRepository.delete(setorExistente);
-    }
 }
