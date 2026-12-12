@@ -10,6 +10,10 @@ permissions:
   pages: write
   id-token: write
 
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
 jobs:
   deploy:
     environment:
@@ -18,18 +22,39 @@ jobs:
 
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: ./frontend/app
+
     steps:
       - name: Baixar repositorio
         uses: actions/checkout@v4
 
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: ./frontend/app/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Gerar build do frontend
+        run: npm run build
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+
+      - name: Fallback para rotas do React (SPA)
+        run: cp dist/index.html dist/404.html
+
       - name: Configurar Pages
         uses: actions/configure-pages@v5
 
-      - name: Preparar frontend
+      - name: Enviar artefato
         uses: actions/upload-pages-artifact@v3
         with:
-            path: ./frontend/app,
-            enable_jekyll: false
+          path: ./frontend/app/dist
 
       - name: Publicar
         id: deployment
