@@ -111,6 +111,13 @@ public class UsuarioService {
         usuarioRepository.save(usuario);
     }
 
+    /** Desfaz a desativação: o usuário volta a conseguir autenticar. */
+    public UsuarioResponse reativar(Long id) {
+        Usuario usuario = buscarUsuario(id);
+        usuario.setAtivo(true);
+        return converterParaResponse(usuarioRepository.save(usuario));
+    }
+
     /** Campos comuns ao cadastro e à atualização. */
     private void preencherDados(Usuario usuario, UsuarioRequest request) {
         Setor setor = setorRepository.findById(request.setorId())

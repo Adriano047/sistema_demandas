@@ -105,4 +105,11 @@ public class UsuarioController {
         usuarioService.desativar(id);
         return ResponseEntity.noContent().build();
     }
+
+    /** Reativa um usuário desativado, devolvendo o acesso ao sistema. */
+    @PatchMapping("/{id}/reativar")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<UsuarioResponse> reativar(@PathVariable Long id) {
+        return ResponseEntity.ok(usuarioService.reativar(id));
+    }
 }
