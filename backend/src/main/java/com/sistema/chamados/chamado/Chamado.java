@@ -1,6 +1,7 @@
 package com.sistema.chamados.chamado;
 import java.time.LocalDate;
 
+import com.sistema.chamados.categoria.Categoria;
 import com.sistema.chamados.chamado.enums.*;
 import com.sistema.chamados.usuario.Usuario;
 
@@ -42,7 +43,13 @@ public class Chamado {
     private LocalDate ultimaAtualizacao;
     private LocalDate dataFechamento;
 
-    @ManyToOne 
+    // Define o setor que atende o chamado (categoria.setor). O GESTOR só
+    // gerencia chamados de categorias do próprio setor.
+    @ManyToOne
+    @JoinColumn(name = "categoria_id", nullable = false)
+    private Categoria categoria;
+
+    @ManyToOne
     @JoinColumn(name = "id_solicitante", nullable = false)
     private Usuario solicitante;
     

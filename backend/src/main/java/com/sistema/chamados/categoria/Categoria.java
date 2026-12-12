@@ -15,10 +15,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/** Tipo de atendimento oferecido por um setor. Classifica os chamados. */
 @Entity
 @Table(name = "categoria")
-@Getter 
-@Setter 
+@Getter
+@Setter
 @NoArgsConstructor
 public class Categoria {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -35,10 +36,8 @@ public class Categoria {
 
     @ManyToOne
     @JoinColumn(name = "setor_id", nullable = false)
-    private Setor setor_id;
+    private Setor setor;
 
-    @NotBlank
     @Column(nullable = false)
     private boolean ativo = true;
 }
-

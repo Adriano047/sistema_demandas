@@ -1,7 +1,8 @@
 package com.sistema.chamados.chamado.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 public record SolucaoRequest(
-    @NotBlank String solucao
+    @NotBlank @Size(max = 255) String solucao
 ) {}

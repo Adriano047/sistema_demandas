@@ -15,7 +15,11 @@ public record ChamadoResponse(
     LocalDate dataAbertura,
     LocalDate ultimaAtualizacao,
     LocalDate dataFechamento,
+    Long categoriaId,
+    String categoriaNome,
     Long solicitanteId,
+    String solicitanteNome,
     Long responsavelId,
+    String responsavelNome,
     String solucao
 ) {}

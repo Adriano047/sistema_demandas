@@ -5,8 +5,12 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+import com.sistema.chamados.auth.UsuarioAutenticado;
 import com.sistema.chamados.comentario.dto.ComentarioRequest;
 import com.sistema.chamados.comentario.dto.ComentarioResponse;
+import com.sistema.chamados.role.Roles;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -16,30 +20,30 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ComentarioController {
     private final ComentarioService comentarioService;
+    private final UsuarioAutenticado usuarioAutenticado;
 
     @PostMapping
-    public ResponseEntity<ComentarioResponse> criar(
-            @Valid @RequestBody ComentarioRequest request,
-            @RequestParam Long usuarioId,
-            @RequestParam Long chamadoId) {
-
-        ComentarioResponse response = comentarioService.criar(request, usuarioId, chamadoId);
-
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(response);
+    public ResponseEntity<ComentarioResponse> criar(@Valid @RequestBody ComentarioRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(comentarioService.criar(request));
     }
 
+    /**
+     * Com {@code ?chamadoId=}: comentários desse chamado (se o usuário tiver
+     * acesso a ele). Sem o parâmetro: todos os comentários, apenas para ADMIN.
+     */
     @GetMapping
-    public ResponseEntity<List<ComentarioResponse>> listarTodos() {
-
+    public ResponseEntity<List<ComentarioResponse>> listar(@RequestParam(required = false) Long chamadoId) {
+        if (chamadoId != null) {
+            return ResponseEntity.ok(comentarioService.listarPorChamado(chamadoId));
+        }
+        if (!usuarioAutenticado.get().possuiRole(Roles.ADMIN)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Informe o parâmetro chamadoId.");
+        }
         return ResponseEntity.ok(comentarioService.listarTodos());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ComentarioResponse> buscarPorId(
-            @PathVariable Long id) {
-
+    public ResponseEntity<ComentarioResponse> buscarPorId(@PathVariable Long id) {
         return ResponseEntity.ok(comentarioService.buscarPorId(id));
     }
 
@@ -47,9 +51,7 @@ public class ComentarioController {
     public ResponseEntity<ComentarioResponse> atualizar(
             @PathVariable Long id,
             @Valid @RequestBody ComentarioRequest request) {
-
-        return ResponseEntity.ok(
-                comentarioService.atualizar(id, request));
+        return ResponseEntity.ok(comentarioService.atualizar(id, request));
     }
 
     @DeleteMapping("/{id}")

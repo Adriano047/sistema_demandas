@@ -20,24 +20,34 @@ import com.sistema.chamados.usuario.dto.UsuarioResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Gestão de usuários.
+ * Escrita: somente ADMIN. Leitura: ADMIN e GESTOR (o gestor precisa
+ * consultar os técnicos para atribuir chamados na triagem).
+ */
 @RestController
 @RequestMapping("/api/usuarios")
 @RequiredArgsConstructor
-public class UsuarioControler {
+public class UsuarioController {
+
+    private static final Set<String> CAMPOS_ORDENACAO =
+        Set.of("id", "nome", "emailInstitucional", "registroFuncionario");
 
     private final UsuarioService usuarioService;
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<UsuarioResponse> create(
-        @Valid @RequestBody UsuarioRequest usuarioRequest
-    ) {
-        UsuarioResponse usuarioResponse = usuarioService.create(usuarioRequest);
-        return ResponseEntity.status(HttpStatus.CREATED).body(usuarioResponse);
+    public ResponseEntity<UsuarioResponse> create(@Valid @RequestBody UsuarioRequest usuarioRequest) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(usuarioService.create(usuarioRequest));
     }
 
+    /**
+     * Lista paginada. {@code page} começa em 1; {@code limit} é limitado a 100;
+     * campos de ordenação fora da lista permitida voltam para "nome".
+     * Filtro {@code role}: SOLICITANTE, TECNICO, GESTOR ou ADMIN.
+     */
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'GESTOR')")
     public ResponseEntity<Map<String, Object>> findAll(
         @RequestParam(defaultValue = "1") int page,
         @RequestParam(defaultValue = "10") int limit,
@@ -45,33 +55,20 @@ public class UsuarioControler {
         @RequestParam(defaultValue = "asc") String order,
         @RequestParam(required = false) String nome,
         @RequestParam(required = false) Long setorId,
-        @RequestParam(required = false) NivelAcesso nivelAcesso
+        @RequestParam(required = false) String role
     ) {
-
         page = Math.max(page, 1);
         limit = Math.max(1, Math.min(limit, 100));
 
-        Set<String> camposPermitidos = Set.of(
-            "id", "nome", "emailInstitucional", "registroFuncionario"
-        );
-
-        if (!camposPermitidos.contains(sort)) {
+        if (!CAMPOS_ORDENACAO.contains(sort)) {
             sort = "nome";
         }
 
-        Sort.Direction direction = order.equalsIgnoreCase("desc")
-            ? Sort.Direction.DESC
-            : Sort.Direction.ASC;
-
-        Pageable pageable = PageRequest.of(
-            page - 1,
-            limit,
-            Sort.by(direction, sort)
-        );
+        Sort.Direction direction = order.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(page - 1, limit, Sort.by(direction, sort));
 
         Page<UsuarioResponse> resultado = usuarioService.findAll(
-            nome, setorId, nivelAcesso, pageable
-        );
+            nome, setorId, role != null ? role.toUpperCase() : null, pageable);
 
         Map<String, Object> meta = new HashMap<>();
         meta.put("totalItems", resultado.getTotalElements());
@@ -87,7 +84,7 @@ public class UsuarioControler {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'GESTOR')")
     public ResponseEntity<UsuarioResponse> findById(@PathVariable Long id) {
         return ResponseEntity.ok(usuarioService.findById(id));
     }
@@ -101,4 +98,11 @@ public class UsuarioControler {
         return ResponseEntity.ok(usuarioService.update(id, usuarioRequest));
     }
 
+    /** Desativa o usuário (exclusão lógica). Ver {@link UsuarioService#desativar}. */
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        usuarioService.desativar(id);
+        return ResponseEntity.noContent().build();
+    }
 }
